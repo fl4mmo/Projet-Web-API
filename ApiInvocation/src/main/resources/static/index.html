@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gacha Arena</title>
+    <style>
+        :root {
+            --bg-1: #0b1020;
+            --bg-2: #11182d;
+            --panel: rgba(18, 25, 47, 0.92);
+            --panel-2: rgba(26, 35, 64, 0.92);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f8fafc;
+            --muted: #b8c1d9;
+            --primary: #8b5cf6;
+            --primary-2: #6d28d9;
+            --blue: #2563eb;
+            --blue-2: #1d4ed8;
+            --green: #10b981;
+            --green-2: #059669;
+            --red: #ef4444;
+            --red-2: #dc2626;
+            --gold: #f59e0b;
+            --gold-2: #d97706;
+            --shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: "Segoe UI", Inter, Arial, sans-serif;
+            min-height: 100vh;
+            background:
+                    radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.22), transparent 24%),
+                    radial-gradient(circle at 90% 15%, rgba(37, 99, 235, 0.22), transparent 24%),
+                    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.12), transparent 25%),
+                    linear-gradient(180deg, var(--bg-1), var(--bg-2));
+        }
+
+        .page {
+            width: min(1180px, calc(100% - 28px));
+            margin: 24px auto 36px;
+            display: grid;
+            gap: 22px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            background:
+                    linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(37, 99, 235, 0.16)),
+                    linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+            box-shadow: var(--shadow);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -80px auto;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.25), transparent 65%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            line-height: 1;
+            letter-spacing: 0.02em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .badge {
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.06);
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+        }
+
+        .column {
+            display: grid;
+            gap: 22px;
+            align-content: start;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 22px 12px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent);
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.78rem;
+            color: #c4b5fd;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        .card-body {
+            padding: 18px 22px 22px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 0.94rem;
+            color: #dbe4ff;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 14px 15px;
+            font-size: 0.98rem;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: rgba(139, 92, 246, 0.75);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: Consolas, Monaco, monospace;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .btn {
+            position: relative;
+            overflow: hidden;
+            border: 0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.22);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--blue), var(--blue-2));
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--green), var(--green-2));
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, var(--red), var(--red-2));
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-2));
+        }
+
+        .btn-dark {
+            background: linear-gradient(135deg, #334155, #1e293b);
+        }
+
+        .token-tools {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .mini-btn {
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 13px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .mini-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .status {
+            margin-top: 16px;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #d1fae5;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fee2e2;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .tip-box {
+            border-radius: 18px;
+            padding: 16px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.15), rgba(37, 99, 235, 0.06));
+            border: 1px solid rgba(37, 99, 235, 0.22);
+            color: #dbeafe;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .tip-box strong {
+            color: white;
+        }
+
+        .result-card {
+            min-height: 560px;
+            display: grid;
+            grid-template-rows: auto 1fr;
+        }
+
+        .result-box {
+            margin: 0 22px 22px;
+            background: #09111f;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 18px;
+            overflow: auto;
+            min-height: 440px;
+        }
+
+        pre {
+            margin: 0;
+            color: #dbeafe;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, Monaco, monospace;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                width: min(100% - 18px, 1180px);
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            .card-header,
+            .card-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .result-box {
+                margin-left: 18px;
+                margin-right: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <section class="hero">
+        <h1>⚔️ Gacha Arena</h1>
+        <div class="hero-badges">
+            <span class="badge">Auth</span>
+            <span class="badge">Joueur</span>
+            <span class="badge">Monstres</span>
+            <span class="badge">Invocation</span>
+            <span class="badge">MongoDB</span>
+            <span class="badge">Docker</span>
+        </div>
+    </section>
+
+    <div class="layout">
+        <div class="column">
+            <section class="card">
+                <div class="card-header">
+                    <div class="eyebrow">Compte</div>
+                    <h2>Connexion & inscription</h2>
+                </div>
+                <div class="card-body">
+                    <div class="field">
+                        <label for="username">Nom d’utilisateur</label>
+                        <input id="username" placeholder="Ex: alice" value="alice" />
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Mot de passe</label>
+                        <input id="password" type="password" placeholder="Mot de passe" value="alice123" />
+                    </div>
+
+                    <div class="button-grid">
+                        <button class="btn btn-purple" onclick="login()">Se connecter</button>
+                        <button class="btn btn-blue" onclick="register()">Créer un compte</button>
+                    </div>
+
+                    <div id="statusBox" class="status"></div>
+
+                    <div class="footer-note">
+                        Tu peux créer un nouveau compte, te connecter, puis utiliser immédiatement les actions ci-dessous.
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div class="eyebrow">Token</div>
+                    <h2>Authentification active</h2>
+                </div>
+                <div class="card-body">
+                    <div class="field">
+                        <label for="token">Token utilisateur</label>
+                        <textarea id="token" placeholder="Le token apparaîtra ici après connexion"></textarea>
+                    </div>
+
+                    <div class="token-tools">
+                        <button class="mini-btn" onclick="copyToken()">Copier le token</button>
+                        <button class="mini-btn" onclick="clearToken()">Vider le token</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div class="eyebrow">Actions</div>
+                    <h2>Contrôle des APIs</h2>
+                </div>
+                <div class="card-body">
+                    <div class="button-grid">
+                        <button class="btn btn-green" onclick="validateToken()">Valider token</button>
+                        <button class="btn btn-dark" onclick="getPlayer()">Voir joueur</button>
+
+                        <button class="btn btn-purple" onclick="invokeMonster()">Invoquer</button>
+                        <button class="btn btn-gold" onclick="getInvocations()">Historique invocations</button>
+
+                        <button class="btn btn-blue" onclick="getPlayerMonsters()">Monstres joueur</button>
+                        <button class="btn btn-red" onclick="getMonsters()">Monstres détaillés</button>
+                    </div>
+
+                    <div class="tip-box" style="margin-top:16px;">
+                        <strong>Conseil de démo :</strong> connecte-toi, vérifie le token, invoque un monstre,
+                        puis regarde le profil joueur, l’historique et les monstres détaillés.
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="column">
+            <section class="card result-card">
+                <div class="card-header">
+                    <div class="eyebrow">Résultat</div>
+                    <h2>Réponse des APIs</h2>
+                </div>
+                <div class="result-box">
+                    <pre id="result">Aucune action effectuée pour le moment.</pre>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    const AUTH_URL = "http://localhost:8081";
+    const PLAYER_URL = "http://localhost:8082";
+    const MONSTERS_URL = "http://localhost:8083";
+    const INVOCATION_URL = "http://localhost:8084";
+
+    function setResult(data) {
+        document.getElementById("result").textContent =
+            typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+
+    function setStatus(message, type = "success") {
+        const box = document.getElementById("statusBox");
+        box.textContent = message;
+        box.className = `status show ${type}`;
+    }
+
+    function clearStatus() {
+        const box = document.getElementById("statusBox");
+        box.textContent = "";
+        box.className = "status";
+    }
+
+    function getTokenValue() {
+        return document.getElementById("token").value.trim();
+    }
+
+    function authHeader() {
+        return {
+            "Authorization": "Bearer " + getTokenValue()
+        };
+    }
+
+    function clearToken() {
+        document.getElementById("token").value = "";
+        setStatus("Token supprimé.", "success");
+    }
+
+    async function copyToken() {
+        try {
+            await navigator.clipboard.writeText(getTokenValue());
+            setStatus("Token copié dans le presse-papiers.", "success");
+        } catch (e) {
+            setStatus("Impossible de copier le token.", "error");
+        }
+    }
+
+    async function parseResponse(res) {
+        const text = await res.text();
+        if (!text) return {};
+        try {
+            return JSON.parse(text);
+        } catch {
+            return text;
+        }
+    }
+
+    async function register() {
+        clearStatus();
+        try {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const res = await fetch(`${AUTH_URL}/auth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data || { message: "Compte créé avec succès." });
+            setStatus("Compte créé avec succès.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Échec de la création du compte.", "error");
+        }
+    }
+
+    async function login() {
+        clearStatus();
+        try {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const res = await fetch(`${AUTH_URL}/auth/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            document.getElementById("token").value = data.token || "";
+            setResult(data);
+            setStatus("Connexion réussie.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Échec de la connexion.", "error");
+        }
+    }
+
+    async function validateToken() {
+        clearStatus();
+        try {
+            const res = await fetch(`${AUTH_URL}/auth/validate`, {
+                method: "POST",
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Token valide.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Validation du token échouée.", "error");
+        }
+    }
+
+    async function getPlayer() {
+        clearStatus();
+        try {
+            const res = await fetch(`${PLAYER_URL}/joueur/me`, {
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Profil joueur récupéré.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Impossible de récupérer le joueur.", "error");
+        }
+    }
+
+    async function getPlayerMonsters() {
+        clearStatus();
+        try {
+            const res = await fetch(`${PLAYER_URL}/joueur/me/monsters`, {
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Liste des monstres du joueur récupérée.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Impossible de récupérer les monstres du joueur.", "error");
+        }
+    }
+
+    async function getMonsters() {
+        clearStatus();
+        try {
+            const res = await fetch(`${MONSTERS_URL}/monsters/me`, {
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Monstres détaillés récupérés.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Impossible de récupérer les monstres détaillés.", "error");
+        }
+    }
+
+    async function invokeMonster() {
+        clearStatus();
+        try {
+            const res = await fetch(`${INVOCATION_URL}/invocations/me`, {
+                method: "POST",
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Invocation réussie.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Échec de l’invocation.", "error");
+        }
+    }
+
+    async function getInvocations() {
+        clearStatus();
+        try {
+            const res = await fetch(`${INVOCATION_URL}/invocations/me`, {
+                headers: authHeader()
+            });
+
+            const data = await parseResponse(res);
+            if (!res.ok) throw data;
+
+            setResult(data);
+            setStatus("Historique récupéré.", "success");
+        } catch (e) {
+            console.error(e);
+            setResult(e);
+            setStatus("Impossible de récupérer l’historique.", "error");
+        }
+    }
+</script>
+</body>
+</html>

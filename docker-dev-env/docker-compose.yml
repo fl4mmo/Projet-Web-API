@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  mongo-auth:
+    image: mongo
+    container_name: mongo-auth
+    restart: on-failure
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27020:27017"
+
+  mongo-joueur:
+    image: mongo
+    container_name: mongo-joueur
+    restart: on-failure
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+
+  mongo-monstres:
+    image: mongo
+    container_name: mongo-monstres
+    restart: on-failure
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27018:27017"
+
+  mongo-invocation:
+    image: mongo
+    container_name: mongo-invocation
+    restart: on-failure
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27019:27017"
+
+  api-auth:
+    build: ../ApiAuth
+    container_name: api-auth
+    restart: on-failure
+    depends_on:
+      - mongo-auth
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongoadmin:password@mongo-auth:27017/authdb?authSource=admin
+      AUTH_SECRET: superSecretKey123
+
+  api-joueur:
+    build: ../ApiJoueur
+    container_name: api-joueur
+    restart: on-failure
+    depends_on:
+      - mongo-joueur
+      - api-auth
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongoadmin:password@mongo-joueur:27017/joueurdb?authSource=admin
+      AUTH_BASE_URL: http://api-auth:8080
+
+  api-monstres:
+    build: ../ApiMonstres
+    container_name: api-monstres
+    restart: on-failure
+    depends_on:
+      - mongo-monstres
+      - api-auth
+    ports:
+      - "8083:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongoadmin:password@mongo-monstres:27017/monstresdb?authSource=admin
+      AUTH_BASE_URL: http://api-auth:8080
+
+  api-invocation:
+    build: ../ApiInvocation
+    container_name: api-invocation
+    restart: on-failure
+    depends_on:
+      - mongo-invocation
+      - api-auth
+      - api-joueur
+      - api-monstres
+    ports:
+      - "8084:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongoadmin:password@mongo-invocation:27017/invocationdb?authSource=admin
+      AUTH_BASE_URL: http://api-auth:8080
+      SERVICES_PLAYERS_BASE_URL: http://api-joueur:8080
+      SERVICES_MONSTERS_BASE_URL: http://api-monstres:8080
